@@ -1,0 +1,10 @@
+node_modules
+.pnpm-store
+.next
+.env
+.env.local
+dist
+coverage
+payload-types.ts
+*.log
+.DS_Store

@@ -1,0 +1,28 @@
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - mongo
+    restart: unless-stopped
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+  backup:
+    image: mongo:7
+    env_file:
+      - .env
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command: "while true; do mongodump --uri=$$DATABASE_URI --archive=/backups/chunkygems-$$(date +%F-%H%M).archive --gzip; sleep 86400; done"
+    depends_on:
+      - mongo
+    restart: unless-stopped
+volumes:
+  mongo-data:
